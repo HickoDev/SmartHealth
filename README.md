@@ -2,6 +2,8 @@
 
 Application locale de télémédecine pour la soutenance du projet d’architectures modernes. Elle propose trois espaces en français avec des dossiers fictifs : praticien, patient et exploitation. Le [rapport PDF](SmartHealth.pdf) et sa [source modifiable](SmartHealth.html) accompagnent le code.
 
+For the defense in English, see the [architecture report](english/SmartHealth-Report.pdf), [PowerPoint with speaker notes](english/SmartHealth-Presentation.pptx) and [rehearsal script for all four presenters](english/SmartHealth-Rehearsal-Script.pdf).
+
 ## Lancer l’application
 
 Avec Python 3.10 ou ultérieur, depuis la racine du dépôt :

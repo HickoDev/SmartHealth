@@ -1,0 +1,434 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="author" content="Ali Dridi, Rayenne Abid, Aymen Chahed, Ghaith Gtari"><title>SmartHealth 2026 — Architecture of a Connected Telemedicine Platform</title><style>@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+:root { --ink: #183633; --teal: #00685c; --muted: #435d57; --rule: #c7d7cf; --pale: #edf5f0; --paper: #fff; --gold: #935317; }
+html, body { margin: 0; color: var(--ink); font-family: "Segoe UI", Arial, sans-serif; font-size: 10.6pt; line-height: 1.42; }
+body { background: #dfe7e3; }
+.page { width: 210mm; height: 297mm; padding: 11mm 17mm 10mm; margin: 6mm auto; background: var(--paper); display: flex; flex-direction: column; break-after: page; box-shadow: 0 2px 12px #122d2622; position: relative; }
+.page:last-child { break-after: auto; }
+header, footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: 0 0 auto; }
+header { border-bottom: 1.5px solid var(--teal); padding-bottom: 2.9mm; color: var(--teal); font-weight: 650; font-size: 9pt; }
+header span:last-child { font-size: 8.7pt; font-weight: 450; color: var(--muted); }
+footer { margin-top: auto; padding-top: 2.6mm; border-top: 1px solid var(--rule); color: var(--muted); font-size: 8pt; }
+footer b { color: var(--teal); font-size: 9pt; white-space: nowrap; font-variant-numeric: tabular-nums; }
+main { padding: 8.4mm 0 4mm; }
+.kicker { font-size: 8pt; font-weight: 700; color: var(--teal); text-transform: uppercase; letter-spacing: 1.4px; margin: 0 0 1.5mm; }
+h1, h2, h3, p, ol, figure { margin: 0; }
+h1, h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; letter-spacing: -1px; line-height: 1.1; color: #173e37; }
+h1 { font-size: 37pt; margin-bottom: 2mm; }
+h2 { font-size: 29pt; }
+h3 { font-size: 13.2pt; line-height: 1.23; font-weight: 650; margin: 5.2mm 0 2.1mm; letter-spacing: -.18px; }
+.lead { font-size: 12pt; color: var(--muted); line-height: 1.42; margin: 3mm 0 4.4mm; }
+.cover-sub { font: 18pt/1.25 Georgia,serif; color: var(--teal); margin-bottom: 5mm; }
+.project-line { border-left: 3px solid var(--teal); padding: 1mm 0 1mm 4mm; font-size: 13pt; line-height: 1.42; margin: 5mm 0 6mm; }
+.authors { font-size: 10.3pt; line-height: 1.55; }
+.authors strong { font-weight: 650; }
+.brief-label { display: block; color: var(--teal); font-size: 8pt; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 1mm; }
+.spec { display: grid; gap: 0; }
+.spec article { display: grid; grid-template-columns: 14.5mm 1fr; gap: 3mm; border-top: 1px solid var(--rule); padding: 3mm 0; }
+.spec .id { color: var(--teal); font-weight: 700; font-size: 11pt; }
+.spec b { display: block; margin-bottom: .4mm; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 9.9pt; line-height: 1.36; }
+th, td { text-align: left; vertical-align: top; padding: 2.1mm 2.4mm; }
+thead th { background: var(--teal); color: white; font-size: 9.1pt; font-weight: 650; }
+tbody tr { border-bottom: 1px solid var(--rule); }
+tbody tr:nth-child(even) { background: #f4f7f4; }
+tbody td:first-child { font-weight: 650; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; margin-top: 4.2mm; }
+.grid2 article { border-top: 2px solid var(--teal); padding-top: 2.4mm; }
+.grid2 strong { display: block; font-size: 11.5pt; margin-bottom: .9mm; }
+.note { background: var(--pale); border-left: 3px solid var(--teal); padding: 3.1mm 4mm; margin-top: 4.2mm; }
+.note b { color: #16594e; }
+.fig { margin: 4.2mm 0; }
+.fig svg { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 2px; background: #fbfcf9; }
+figcaption { color: var(--muted); font-size: 8.8pt; line-height: 1.38; margin: 1.6mm 0 0; }
+figcaption b { color: var(--teal); margin-right: .8mm; }
+.steps { padding-left: 6mm; }
+.steps li { padding-left: 1.2mm; margin: 1.4mm 0; }
+.steps li::marker { font-weight: 700; color: var(--teal); }
+.minor { font-size: 9.2pt; line-height: 1.42; color: var(--muted); }
+.compact th, .compact td { padding: 1.8mm 2.2mm; }
+.scope { background: var(--pale); padding: 3.5mm 4.3mm; margin-top: 3mm; }
+.scope b { color: var(--teal); }
+nav { display: flex; gap: 4mm; }
+nav a { flex: 1; border-top: 1px solid var(--rule); padding-top: 2mm; text-decoration: none; color: var(--ink); font-size: 9.3pt; }
+nav b { color: var(--teal); display: block; font-size: 10pt; }
+.refs { border-top: 1px solid var(--rule); padding-top: 1.8mm; font-size: 8.7pt; line-height: 1.45; color: var(--muted); }
+.refs p + p { margin-top: .8mm; }
+@media print { body { background: white; } .page { margin: 0; box-shadow: none; } * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+</style></head>
+<body><section class="page" id="p1"><header><span>SmartHealth 2026</span><span>Connected telemedicine project</span></header>
+<main><p class="kicker">Modern Architectures · Project report</p>
+
+<h1>SmartHealth 2026</h1>
+<p class="cover-sub">Architecture of a Connected Telemedicine Platform</p>
+
+<div class="authors"><span class="brief-label">Project team</span><strong>Ali Dridi · Rayenne Abid · Aymen Chahed · Ghaith Gtari</strong><br>Project defense, 3 December 2026</div>
+<p class="project-line">A clinician must be able to sign off on a consultation even when the SMS service is down. The clinical record preserves that decision. The patient history and notification services can then process it independently.</p>
+
+<h3>Scope and users</h3>
+
+<p>Patients can review consultations and send heart rate or blood glucose readings from a paired sensor. Clinicians can access the records of patients in their care and request a summary from the AI assistant. The platform must accommodate growth from 1,000 to over one million active users.</p>
+
+<h3>Three priority functional requirements</h3>
+
+<div class="spec">
+<article><span class="id">FR1</span><div><b>Manage consultations.</b> The assigned clinician reviews a patient’s record and signs off on an open consultation. The patient can then find that visit in their history.</div></article>
+
+<article><span class="id">FR2</span><div><b>Collect remote readings.</b> The platform links each timestamped reading to the correct patient and makes it available to the clinician. Retransmitting the same reading creates only one entry.</div></article>
+
+<article><span class="id">FR3</span><div><b>Support preliminary clinical assessment.</b> When asked, the assistant summarizes the record and cites its sources. The clinician reviews the summary and remains responsible for the clinical decision.</div></article>
+
+</div><h3>Report guide</h3>
+<nav aria-label="Contents"><a href="#p2"><b>02–04</b> Requirements and trade-offs</a><a href="#p5"><b>05–07</b> Consultation lifecycle</a><a href="#p8"><b>08–10</b> AI, security and operations</a></nav>
+</main>
+<footer><span>SmartHealth project brief, pp. 1–2 · Chapter 3, pp. 29 and 55</span><b>01 / 10</b></footer>
+</section>
+<section class="page" id="p2"><header><span>SmartHealth 2026</span><span>Specifications and acceptance criteria</span></header>
+<main><p class="kicker">Specifications</p>
+<h2>What the system must guarantee</h2>
+<p class="lead">The team proposes the following five design targets. Each threshold requires testing with synthetic data.</p>
+<table class=""><colgroup><col style="width:28%"><col style="width:72%"></colgroup><thead><tr><th scope="col">Quality attribute</th><th scope="col">Proposed acceptance criterion</th></tr>
+</thead>
+<tbody><tr><td>NFR1 · Performance</td><td>At peak load, 95% of successful history reads return within 2 seconds, and fewer than 1% of requests fail. Timing covers the round trip from the client to the API.</td></tr>
+<tr><td>NFR2 · Availability</td><td>Synthetic probes measure monthly availability of the consultation sign-off workflow against a 99.9% target. The workflow must remain available during an SMS outage.</td></tr>
+<tr><td>NFR3 · Confidentiality</td><td>Every test that attempts to read a record outside the user’s authorized scope must be denied, including requests through the AI tool.</td></tr>
+<tr><td>NFR4 · Integrity</td><td>After concurrent submissions or an event replay, a consultation has one sign-off transition and one corresponding history entry.</td></tr>
+<tr><td>NFR5 · Scalability</td><td>With 1.2 million simulated active accounts, increase IoT throughput to five times its baseline while staying within the NFR1 latency threshold.</td></tr>
+</tbody></table>
+<h3>Measurable performance scenario under load</h3>
+<table class="compact"><colgroup><col style="width:24%"><col style="width:76%"></colgroup><thead><tr><th scope="col">Element</th><th scope="col">SmartHealth scenario</th></tr>
+</thead>
+<tbody><tr><td>Source</td><td>Authenticated clinicians opening patient records during consultations.</td></tr>
+<tr><td>Stimulus</td><td>200 requests per second for the first page of a patient’s history over 15 minutes.</td></tr>
+<tr><td>Environment</td><td>Simulated peak hours, 1.2 million accounts and 500 background sensor readings per second.</td></tr>
+<tr><td>Artifact</td><td>The history API, its access check and the read database indexed by patient and date.</td></tr>
+<tr><td>Response</td><td>Check the user’s access and return the 20 most recent consultations, newest first.</td></tr>
+<tr><td>Response measure</td><td>Across 180,000 requests, the 95th percentile (p95) of successful response times is at most 2 seconds and fewer than 1% of requests fail. The load generator records both measures separately.</td></tr>
+</tbody></table>
+<p class="minor" style="margin-top:2mm">For NFR5, the IoT baseline is 100 readings per second. The active account count describes the test dataset. The load generator sends history requests at a constant rate.</p>
+</main>
+<footer><span>Chapter 3, pp. 29, 37–39 and 42–43 · Quality scenarios</span><b>02 / 10</b></footer>
+</section>
+<section class="page" id="p3"><header><span>SmartHealth 2026</span><span>Structure and deployment</span></header>
+<main><p class="kicker">System architecture</p>
+<h2>A modular core with separate imaging workers</h2>
+<p class="lead">Consultations, patient records and sensor readings initially share a deployment. Each module owns its business rules. Compute-intensive image analysis can scale independently.</p>
+<figure class="fig"><svg role="img" aria-label="Deployment and isolation of imaging workloads" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 292" font-family="Segoe UI, Arial, sans-serif"><title>Deployment and isolation of imaging workloads</title><defs><marker id="p292" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 9 5 L 0 10 Z" fill="#327466"></path>
+</marker></defs>
+<rect x="14" y="28" width="126" height="51" rx="5" fill="#ffffff" stroke="#89b09f" stroke-width="1.3"></rect>
+<text x="77.0" y="49.5" text-anchor="middle" font-size="13.7" font-weight="650" fill="#183e36">Patients and</text>
+<text x="77.0" y="66.5" text-anchor="middle" font-size="12.4" font-weight="400" fill="#183e36">clinicians</text>
+<rect x="14" y="108" width="126" height="51" rx="5" fill="#ffffff" stroke="#89b09f" stroke-width="1.3"></rect>
+<text x="77.0" y="129.5" text-anchor="middle" font-size="13.7" font-weight="650" fill="#183e36">IoT sensors</text>
+<text x="77.0" y="146.5" text-anchor="middle" font-size="12.4" font-weight="400" fill="#183e36">timestamped reading</text>
+<rect x="166" y="28" width="121" height="51" rx="5" fill="#ffffff" stroke="#89b09f" stroke-width="1.3"></rect>
+<text x="226.5" y="49.5" text-anchor="middle" font-size="13.7" font-weight="650" fill="#183e36">Clinical API</text>
+<text x="226.5" y="66.5" text-anchor="middle" font-size="12.4" font-weight="400" fill="#183e36">access control</text>
+<rect x="166" y="108" width="121" height="51" rx="5" fill="#ffffff" stroke="#89b09f" stroke-width="1.3"></rect>
+<text x="226.5" y="129.5" text-anchor="middle" font-size="13.7" font-weight="650" fill="#183e36">IoT intake</text>
+<text x="226.5" y="146.5" text-anchor="middle" font-size="12.4" font-weight="400" fill="#183e36">authenticated</text>
+<rect x="318" y="13" width="324" height="177" rx="5" fill="#e7f2eb" stroke="#78a48e" stroke-width="1.3"></rect>
+<text x="480" y="40" text-anchor="middle" font-size="17" font-weight="650" fill="#183e36">Modular monolith</text>
+<text x="480" y="60" text-anchor="middle" font-size="12" font-weight="400" fill="#183e36">one deployment, explicit contracts</text>
+<rect x="332" y="76" width="143" height="43" rx="5" fill="#ffffff" stroke="#89b09f" stroke-width="1.3"></rect>
+<text x="403.5" y="102.0" text-anchor="middle" font-size="13.7" font-weight="650" fill="#183e36">Consultations</text>
+<rect x="485" y="76" width="143" height="43" rx="5" fill="#ffffff" stroke="#89b09f" stroke-width="1.3"></rect>
+<text x="556.5" y="102.0" text-anchor="middle" font-size="13.7" font-weight="650" fill="#183e36">Patient records</text>
+<rect x="332" y="130" width="143" height="43" rx="5" fill="#ffffff" stroke="#89b09f" stroke-width="1.3"></rect>
+<text x="403.5" y="156.0" text-anchor="middle" font-size="13.7" font-weight="650" fill="#183e36">Sensor readings</text>
+<rect x="485" y="130" width="143" height="43" rx="5" fill="#ffffff" stroke="#89b09f" stroke-width="1.3"></rect>
+<text x="556.5" y="156.0" text-anchor="middle" font-size="13.7" font-weight="650" fill="#183e36">AI assistance</text>
+<path d="M140 53 H163" fill="none" stroke="#327466" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#p292)"></path>
+<path d="M140 133 H163" fill="none" stroke="#327466" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#p292)"></path>
+<path d="M287 53 H315" fill="none" stroke="#327466" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#p292)"></path>
+<path d="M287 133 H315" fill="none" stroke="#327466" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#p292)"></path>
+<rect x="457" y="219" width="185" height="53" rx="5" fill="#e7f2eb" stroke="#7aa791" stroke-width="1.3"></rect>
+<text x="549.5" y="241.5" text-anchor="middle" font-size="13.7" font-weight="650" fill="#183e36">Imaging queue</text>
+<text x="549.5" y="258.5" text-anchor="middle" font-size="12.4" font-weight="400" fill="#183e36">opaque reference</text>
+<rect x="215" y="219" width="196" height="53" rx="5" fill="#115d51" stroke="#115d51" stroke-width="1.3"></rect>
+<text x="313.0" y="241.5" text-anchor="middle" font-size="13.7" font-weight="650" fill="#ffffff">Imaging service</text>
+<text x="313.0" y="258.5" text-anchor="middle" font-size="12.4" font-weight="400" fill="#ffffff">dedicated GPU workers</text>
+<rect x="14" y="219" width="158" height="53" rx="5" fill="#ffffff" stroke="#89b09f" stroke-width="1.3"></rect>
+<text x="93.0" y="241.5" text-anchor="middle" font-size="13.7" font-weight="650" fill="#183e36">Encrypted storage</text>
+<text x="93.0" y="258.5" text-anchor="middle" font-size="12.4" font-weight="400" fill="#183e36">input and result</text>
+<path d="M551 190 V216" fill="none" stroke="#327466" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#p292)"></path>
+<path d="M457 245 H414" fill="none" stroke="#327466" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#p292)"></path>
+<path d="M215 245 H175" fill="none" stroke="#327466" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#p292)"></path>
+<text x="331" y="204" text-anchor="middle" font-size="12" font-weight="650" fill="#183e36">Isolated image processing</text>
+</svg>
+<figcaption><b>Figure 1.</b> The core accepts clinical requests and IoT readings. Dashed arrows show asynchronous delivery of imaging jobs. The dedicated service reads the image and saves the result in authorized storage.</figcaption>
+</figure>
+<h3>Enforcing module boundaries from the first release</h3>
+<p>Each module owns its data schema and exposes business operations. For example, Consultations calls the Records interface to check whether a clinician cares for a patient. An architecture test can enforce the boundary by rejecting direct access to another module’s tables. The Sensor Readings module uses the device ID and sequence number to remove duplicates.</p>
+<h3>When to separate imaging</h3>
+<p>The core creates an analysis request and queues an image reference. If tests show that imaging saturates the core or needs a GPU, dedicated workers can use the same contract. They store the encrypted result and emit <i>ImageAnalysisCompleted</i>. The patient record links the result to the original request.</p>
+<p class="note"><b>Trade-off.</b> A dedicated service lets the team adjust GPU capacity independently of consultations. It adds a queue to monitor and may delay results. The clinician sees “analysis in progress” until the result arrives.</p>
+</main>
+<footer><span>Chapter 2, pp. 29–30 · Chapter 4, pp. 8 and 17–21</span><b>03 / 10</b></footer>
+</section>
+<section class="page" id="p4"><header><span>SmartHealth 2026</span><span>Design decisions</span></header>
+<main><p class="kicker">Trade-offs</p>
+<h2>Three decisions that shape the system</h2>
+<p class="lead">The course framework evaluates each decision by its scope, cost of change, effect on quality attributes and stakeholders.</p>
+<table class=""><colgroup><col style="width:19%"><col style="width:27%"><col style="width:27%"><col style="width:27%"></colgroup><thead><tr><th scope="col">Criterion</th><th scope="col">D1 · Separate imaging only</th><th scope="col">D2 · Publish sign-offs to a bus</th><th scope="col">D3 · Separate writes from history reads</th></tr>
+</thead>
+<tbody><tr><td>Scope</td><td>Core deployment, image storage and GPU processing.</td><td>Consultations, notifications and history share an event contract.</td><td>Consultation API, transactional data and read model.</td></tr>
+<tr><td>Cost of change</td><td>High. Move processing, migrate permissions and recover in-flight jobs.</td><td>High. Coordinate subscriber changes, replay messages and maintain version compatibility.</td><td>Medium to high. Rebuild views, adapt queries and reconcile discrepancies.</td></tr>
+<tr><td>Effect on NFRs</td><td>Protects performance and allows GPU capacity to grow. Queueing adds time before results arrive (NFR1, NFR5).</td><td>Keeps sign-off available during SMS outages. Repeat delivery requires deduplication (NFR2, NFR4).</td><td>Speeds up searches. History may briefly show an earlier state (NFR1, NFR4).</td></tr>
+<tr><td>Stakeholders</td><td>Clinicians, imaging team, operations and the person responsible for costs.</td><td>Clinicians, patients, consultation team and operations.</td><td>Patients, clinicians, API team and data team.</td></tr>
+</tbody></table>
+<h3>Why start with one deployment?</h3>
+<p>A separate service for every module would introduce more deployments, network calls and partial failures from the first release. Explicit internal interfaces let the team test boundaries early. Imaging warrants extraction when its workload diverges from the consultation workload.</p>
+<div class="grid2"><article><strong>An architecture decision</strong>Publishing sign-off events to a bus creates a contract across several modules. A format change requires a coordinated migration.</article>
+<article><strong>A local design decision</strong>Renaming the private method that formats SMS text affects one adapter. Its contract and the exchanges between modules stay stable.</article>
+</div></main>
+<footer><span>Chapter 3, pp. 8–11 and 45–48 · Chapter 4, pp. 18 and 25–26</span><b>04 / 10</b></footer>
+</section>
+<section class="page" id="p5"><header><span>SmartHealth 2026</span><span>Hexagonal design</span></header>
+<main><p class="kicker">Clinical subsystem</p>
+<h2>Inside the consultation module</h2>
+<p class="lead">The use case coordinates sign-off. The application defines its business rules and port contracts. Technical adapters call or implement those contracts.</p>
+<figure class="fig"><svg role="img" aria-label="Consultation domain, ports and adapters" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 300" font-family="Segoe UI, Arial, sans-serif"><title>Consultation domain, ports and adapters</title><defs><marker id="p300" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 9 5 L 0 10 Z" fill="#327466"></path>
+</marker></defs>
+<polygon points="187,12 454,12 508,148 454,288 187,288 128,148" fill="#e7f2eb" stroke="#71a38f" stroke-width="1.7"></polygon>
+<text x="320" y="37" text-anchor="middle" font-size="15.5" font-weight="650" fill="#183e36">Consultation management</text>
+<rect x="213" y="49" width="207" height="45" rx="5" fill="#ffffff" stroke="#89b09f" stroke-width="1.3"></rect>
+<text x="316.5" y="67.5" text-anchor="middle" font-size="13.7" font-weight="650" fill="#183e36">Inbound port</text>
+<text x="316.5" y="84.5" text-anchor="middle" font-size="12.4" font-weight="400" fill="#183e36">SignOffConsultation</text>
+<rect x="208" y="108" width="217" height="47" rx="5" fill="#115d51" stroke="#115d51" stroke-width="1.3"></rect>
+<text x="316.5" y="127.5" text-anchor="middle" font-size="13.7" font-weight="650" fill="#ffffff">Consultation domain</text>
+<text x="316.5" y="144.5" text-anchor="middle" font-size="12.4" font-weight="400" fill="#ffffff">Time slot and state change</text>
+<rect x="213" y="169" width="207" height="37" rx="5" fill="#ffffff" stroke="#89b09f" stroke-width="1.3"></rect>
+<text x="316.5" y="192.0" text-anchor="middle" font-size="13.7" font-weight="650" fill="#183e36">Outbound persistence port</text>
+<rect x="10" y="49" width="138" height="45" rx="5" fill="#ffffff" stroke="#89b09f" stroke-width="1.3"></rect>
+<text x="79.0" y="67.5" text-anchor="middle" font-size="13.7" font-weight="650" fill="#183e36">REST API</text>
+<text x="79.0" y="84.5" text-anchor="middle" font-size="12.4" font-weight="400" fill="#183e36">authenticated clinician</text>
+<rect x="510" y="165" width="138" height="46" rx="5" fill="#ffffff" stroke="#89b09f" stroke-width="1.3"></rect>
+<text x="579.0" y="184.0" text-anchor="middle" font-size="13.7" font-weight="650" fill="#183e36">SQL adapter</text>
+<text x="579.0" y="201.0" text-anchor="middle" font-size="12.4" font-weight="400" fill="#183e36">state and outbox</text>
+<path d="M148 72 H210" fill="none" stroke="#327466" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#p300)"></path>
+<path d="M316 94 V105" fill="none" stroke="#327466" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#p300)"></path>
+<path d="M316 155 V166" fill="none" stroke="#327466" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#p300)"></path>
+<path d="M420 187 H507" fill="none" stroke="#327466" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#p300)"></path>
+<rect x="10" y="231" width="138" height="46" rx="5" fill="#ffffff" stroke="#89b09f" stroke-width="1.3"></rect>
+<text x="79.0" y="250.0" text-anchor="middle" font-size="13.7" font-weight="650" fill="#183e36">Event bus</text>
+<text x="79.0" y="267.0" text-anchor="middle" font-size="12.4" font-weight="400" fill="#183e36">inbound adapter</text>
+<rect x="190" y="231" width="132" height="46" rx="5" fill="#ffffff" stroke="#89b09f" stroke-width="1.3"></rect>
+<text x="256.0" y="250.0" text-anchor="middle" font-size="13.7" font-weight="650" fill="#183e36">Inbound port</text>
+<text x="256.0" y="267.0" text-anchor="middle" font-size="12.4" font-weight="400" fill="#183e36">NotifySignOff</text>
+<rect x="344" y="231" width="113" height="46" rx="5" fill="#ffffff" stroke="#89b09f" stroke-width="1.3"></rect>
+<text x="400.5" y="250.0" text-anchor="middle" font-size="13.7" font-weight="650" fill="#183e36">Outbound port</text>
+<text x="400.5" y="267.0" text-anchor="middle" font-size="12.4" font-weight="400" fill="#183e36">SendNotice</text>
+<rect x="510" y="231" width="138" height="46" rx="5" fill="#ffffff" stroke="#89b09f" stroke-width="1.3"></rect>
+<text x="579.0" y="250.0" text-anchor="middle" font-size="13.7" font-weight="650" fill="#183e36">SMTP/SMS client</text>
+<text x="579.0" y="267.0" text-anchor="middle" font-size="12.4" font-weight="400" fill="#183e36">outbound adapter</text>
+<path d="M148 254 H187" fill="none" stroke="#327466" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#p300)"></path>
+<path d="M322 254 H341" fill="none" stroke="#327466" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#p300)"></path>
+<path d="M457 254 H507" fill="none" stroke="#327466" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#p300)"></path>
+</svg>
+<figcaption><b>Figure 2.</b> The arrows show the direction of calls. The domain defines the interfaces it needs. The SQL adapter stores the consultation. The notification consumer calls the SMTP/SMS adapter after it receives the event.</figcaption>
+</figure>
+<table class="compact"><colgroup><col style="width:28%"><col style="width:72%"></colgroup><thead><tr><th scope="col">Element</th><th scope="col">Responsibility in the use case</th></tr>
+</thead>
+<tbody><tr><td>Entity and value objects</td><td>A consultation has an identity, a state and a version. Its time slot requires the end time to fall after the start. PatientId and ClinicianId identify the two participants.</td></tr>
+<tr><td>Business rule</td><td>Only the assigned clinician can sign off on an open consultation. A second sign-off produces no further state change.</td></tr>
+<tr><td>Inbound ports</td><td>SignOffConsultation receives the consultation reference, expected version and verified identity through REST. The bus adapter calls NotifySignOff after event publication.</td></tr>
+<tr><td>Outbound ports</td><td>The repository saves the new state and event in one SQL transaction. After publication, the notification consumer calls the notification port, which the SMTP/SMS client implements.</td></tr>
+</tbody></table>
+<p class="note"><b>Testing the boundary.</b> A test calls the inbound port with an in-memory repository and two different clinicians. Only the assigned clinician should succeed. Replacing the SMS provider leaves the business rule and its test intact.</p>
+</main>
+<footer><span>Chapter 1, pp. 25–31 · Chapter 2, pp. 23–24 · Chapter 4, pp. 9–13</span><b>05 / 10</b></footer>
+</section>
+<section class="page" id="p6"><header><span>SmartHealth 2026</span><span>Event-driven architecture</span></header>
+<main><p class="kicker">Decoupling</p>
+<h2>Signing off during an SMS outage</h2>
+<p class="lead">The clinician receives confirmation once the application saves the consultation. The notification and history subscribers then process the same event and track their deliveries independently.</p>
+<figure class="fig"><svg role="img" aria-label="Reliable sign-off publication and independent subscribers" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 225" font-family="Segoe UI, Arial, sans-serif"><title>Reliable sign-off publication and independent subscribers</title><defs><marker id="p225" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 9 5 L 0 10 Z" fill="#327466"></path>
+</marker></defs>
+<rect x="14" y="28" width="137" height="56" rx="5" fill="#ffffff" stroke="#89b09f" stroke-width="1.3"></rect>
+<text x="82.5" y="52.0" text-anchor="middle" font-size="13.7" font-weight="650" fill="#183e36">Clinician</text>
+<text x="82.5" y="69.0" text-anchor="middle" font-size="12.4" font-weight="400" fill="#183e36">REST API</text>
+<rect x="178" y="28" width="225" height="56" rx="5" fill="#115d51" stroke="#115d51" stroke-width="1.3"></rect>
+<text x="290.5" y="52.0" text-anchor="middle" font-size="13.7" font-weight="650" fill="#ffffff">One SQL transaction</text>
+<text x="290.5" y="69.0" text-anchor="middle" font-size="12.4" font-weight="400" fill="#ffffff">signed state and pending event</text>
+<rect x="456" y="28" width="187" height="56" rx="5" fill="#ffffff" stroke="#89b09f" stroke-width="1.3"></rect>
+<text x="549.5" y="52.0" text-anchor="middle" font-size="13.7" font-weight="650" fill="#183e36">Publishing relay</text>
+<text x="549.5" y="69.0" text-anchor="middle" font-size="12.4" font-weight="400" fill="#183e36">reads the outbox</text>
+<rect x="456" y="139" width="187" height="57" rx="5" fill="#e7f2eb" stroke="#7aa791" stroke-width="1.3"></rect>
+<text x="549.5" y="163.5" text-anchor="middle" font-size="13.7" font-weight="650" fill="#183e36">Event bus</text>
+<text x="549.5" y="180.5" text-anchor="middle" font-size="12.4" font-weight="400" fill="#183e36">ConsultationSignedOff</text>
+<rect x="180" y="113" width="207" height="46" rx="5" fill="#ffffff" stroke="#89b09f" stroke-width="1.3"></rect>
+<text x="283.5" y="140.5" text-anchor="middle" font-size="13.7" font-weight="650" fill="#183e36">History projection</text>
+<rect x="180" y="170" width="207" height="43" rx="5" fill="#ffffff" stroke="#89b09f" stroke-width="1.3"></rect>
+<text x="283.5" y="196.0" text-anchor="middle" font-size="13.7" font-weight="650" fill="#183e36">Notifications</text>
+<path d="M151 55 H175" fill="none" stroke="#327466" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#p225)"></path>
+<path d="M403 55 H453" fill="none" stroke="#327466" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#p225)"></path>
+<path d="M550 84 V136" fill="none" stroke="#327466" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#p225)"></path>
+<path d="M456 167 H419 V136 H390" fill="none" stroke="#327466" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#p225)"></path>
+<path d="M456 167 H419 V191 H390" fill="none" stroke="#327466" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#p225)"></path>
+<text x="84" y="127" text-anchor="middle" font-size="13" font-weight="650" fill="#183e36">HTTP response</text>
+<text x="84" y="145" text-anchor="middle" font-size="12.2" font-weight="400" fill="#183e36">after the transaction</text>
+<text x="84" y="162" text-anchor="middle" font-size="12.2" font-weight="400" fill="#183e36">commits</text>
+<path d="M190 84 V100 H83 V86" fill="none" stroke="#327466" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#p225)"></path>
+</svg>
+<figcaption><b>Figure 3.</b> The database commits the clinical state and the transactional outbox row together. Dashed lines indicate asynchronous delivery. Events carry opaque identifiers, a type, a version and a timestamp.</figcaption>
+</figure>
+<h3>From click to delivery</h3>
+<ol class="steps"><li>The use case checks authorization, state and expected version. A conditional update prevents two concurrent sign-offs. Each event receives a unique identifier.</li>
+<li>The relay publishes an outbox entry and marks it as sent after the bus acknowledges receipt. If the relay crashes between those steps, it may publish the event again.</li>
+<li>Each subscriber records the IDs it has already processed. During an SMS outage, the notification subscriber retries with increasing delays. After the retry limit, the message enters a monitored dead-letter queue for recovery.</li>
+</ol>
+<h3>Which caller needs to wait?</h3>
+<table class="compact"><colgroup><col style="width:23%"><col style="width:38.5%"><col style="width:38.5%"></colgroup><thead><tr><th scope="col">Criterion</th><th scope="col">Direct REST/gRPC call</th><th scope="col">Event on a bus</th></tr>
+</thead>
+<tbody><tr><td>Temporal coupling</td><td>The caller waits for the receiving service to respond. A timeout limits how long it can block.</td><td>The producer records what happened. An unavailable subscriber can process the event when it recovers.</td></tr>
+<tr><td>Resilience</td><td>A provider outage can delay or fail the workflow if sending an SMS is part of the request.</td><td>The signed consultation persists. The outage delays notification delivery, and the delay can be measured.</td></tr>
+<tr><td>Intended use</td><td>Tell the clinician whether the command succeeded or was rejected.</td><td>Trigger downstream work after the transaction commits.</td></tr>
+</tbody></table>
+<p class="minor" style="margin-top:2mm">The SMS adapter passes an idempotency key to providers that support one. If an acknowledgement is lost, a duplicate SMS is still possible. The sending log supports reconciliation.</p>
+</main>
+<footer><span>Chapter 3, pp. 47–48 · Chapter 4, pp. 24–25</span><b>06 / 10</b></footer>
+</section>
+<section class="page" id="p7"><header><span>SmartHealth 2026</span><span>Separate reads and writes</span></header>
+<main><p class="kicker">CQRS</p>
+<h2>Writing a consultation and reading its history</h2>
+<p class="lead">Signing off requires a consistent transaction. Opening a patient’s history mainly requires a fast lookup of recent consultations. Command Query Responsibility Segregation (CQRS) separates these paths.</p>
+<figure class="fig"><svg role="img" aria-label="Command, projection and query paths" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 222" font-family="Segoe UI, Arial, sans-serif"><title>Command, projection and query paths</title><defs><marker id="p222" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 9 5 L 0 10 Z" fill="#327466"></path>
+</marker></defs>
+<rect x="14" y="23" width="147" height="53" rx="5" fill="#ffffff" stroke="#89b09f" stroke-width="1.3"></rect>
+<text x="87.5" y="45.5" text-anchor="middle" font-size="13.7" font-weight="650" fill="#183e36">Command</text>
+<text x="87.5" y="62.5" text-anchor="middle" font-size="12.4" font-weight="400" fill="#183e36">SignOffConsultation</text>
+<rect x="211" y="23" width="208" height="53" rx="5" fill="#115d51" stroke="#115d51" stroke-width="1.3"></rect>
+<text x="315.0" y="45.5" text-anchor="middle" font-size="13.7" font-weight="650" fill="#ffffff">Write model</text>
+<text x="315.0" y="62.5" text-anchor="middle" font-size="12.4" font-weight="400" fill="#ffffff">rules and version</text>
+<rect x="467" y="23" width="177" height="53" rx="5" fill="#ffffff" stroke="#89b09f" stroke-width="1.3"></rect>
+<text x="555.5" y="45.5" text-anchor="middle" font-size="13.7" font-weight="650" fill="#183e36">Transaction database</text>
+<text x="555.5" y="62.5" text-anchor="middle" font-size="12.4" font-weight="400" fill="#183e36">consultations and outbox</text>
+<rect x="467" y="146" width="177" height="53" rx="5" fill="#e7f2eb" stroke="#7aa791" stroke-width="1.3"></rect>
+<text x="555.5" y="168.5" text-anchor="middle" font-size="13.7" font-weight="650" fill="#183e36">Read database</text>
+<text x="555.5" y="185.5" text-anchor="middle" font-size="12.4" font-weight="400" fill="#183e36">history by patient</text>
+<rect x="211" y="146" width="208" height="53" rx="5" fill="#ffffff" stroke="#89b09f" stroke-width="1.3"></rect>
+<text x="315.0" y="168.5" text-anchor="middle" font-size="13.7" font-weight="650" fill="#183e36">Read model</text>
+<text x="315.0" y="185.5" text-anchor="middle" font-size="12.4" font-weight="400" fill="#183e36">filters and pagination</text>
+<rect x="14" y="146" width="147" height="53" rx="5" fill="#ffffff" stroke="#89b09f" stroke-width="1.3"></rect>
+<text x="87.5" y="168.5" text-anchor="middle" font-size="13.7" font-weight="650" fill="#183e36">Query</text>
+<text x="87.5" y="185.5" text-anchor="middle" font-size="12.4" font-weight="400" fill="#183e36">ReadHistory</text>
+<path d="M161 49 H208" fill="none" stroke="#327466" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#p222)"></path>
+<path d="M419 49 H464" fill="none" stroke="#327466" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#p222)"></path>
+<path d="M556 76 V143" fill="none" stroke="#327466" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#p222)"></path>
+<text x="444" y="104" text-anchor="middle" font-size="12.3" font-weight="650" fill="#183e36">Event on a bus</text>
+<text x="444" y="120" text-anchor="middle" font-size="12.3" font-weight="400" fill="#183e36">then projection</text>
+<path d="M161 172 H208" fill="none" stroke="#327466" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#p222)"></path>
+<path d="M419 172 H464" fill="none" stroke="#327466" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#p222)"></path>
+<text x="118" y="114" text-anchor="middle" font-size="12" font-weight="650" fill="#183e36">Independent request paths</text>
+</svg>
+<figcaption><b>Figure 4.</b> A command changes the authoritative record. A query reads a denormalized view. The projector updates that view when it receives an event. Solid arrows show client calls.</figcaption>
+</figure>
+<table class="compact"><colgroup><col style="width:22%"><col style="width:39%"><col style="width:39%"></colgroup><thead><tr><th scope="col">Criterion</th><th scope="col">Write model</th><th scope="col">Read model</th></tr>
+</thead>
+<tbody><tr><td>Data</td><td>Consultation, assigned clinician, state, version and sign-off timestamp.</td><td>One row per consultation, including patient reference, date, clinician and display status.</td></tr>
+<tr><td>Organization</td><td>Integrity constraints, optimistic locking and a transaction that includes the outbox.</td><td>An index on patient and descending date. The first page contains 20 rows.</td></tr>
+<tr><td>Access rights</td><td>The assigned clinician can change an open consultation.</td><td>Patients can read their own histories. Clinicians can read records for patients who remain in their care.</td></tr>
+</tbody></table>
+<h3>What does the clinician see immediately after sign-off?</h3>
+<p>The command returns the signed state and its version, which the consultation screen displays immediately. The history may still show the previous version while the event propagates. We propose a five-second p95 target for this lag and measure it separately from API response time.</p>
+<p class="note"><b>Replay and repair.</b> The projector updates the row and its processing checkpoint in one transaction. It ignores versions already applied. If a version is missing, it retrieves the authorized current state from the source of truth. A damaged view can be rebuilt from a snapshot and brought up to date by replaying later events.</p>
+</main>
+<footer><span>Chapter 4, pp. 25–26 · Event-driven architecture and CQRS</span><b>07 / 10</b></footer>
+</section>
+<section class="page" id="p8"><header><span>SmartHealth 2026</span><span>AI assistance and medical records</span></header>
+<main><p class="kicker">RAG and the Model Context Protocol</p>
+<h2>A summary the clinician can verify</h2>
+<p class="lead">Retrieval-augmented generation (RAG) gives the model excerpts relevant to the question. The Model Context Protocol (MCP) standardizes how the orchestrator accesses record-reading tools.</p>
+<figure class="fig"><svg role="img" aria-label="Retrieving authorized sources and generating a cited summary" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 260" font-family="Segoe UI, Arial, sans-serif"><title>Retrieving authorized sources and generating a cited summary</title><defs><marker id="p260" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 9 5 L 0 10 Z" fill="#327466"></path>
+</marker></defs>
+<rect x="14" y="20" width="135" height="51" rx="5" fill="#ffffff" stroke="#89b09f" stroke-width="1.3"></rect>
+<text x="81.5" y="41.5" text-anchor="middle" font-size="13.7" font-weight="650" fill="#183e36">Clinician</text>
+<text x="81.5" y="58.5" text-anchor="middle" font-size="12.4" font-weight="400" fill="#183e36">focused question</text>
+<rect x="180" y="20" width="194" height="51" rx="5" fill="#115d51" stroke="#115d51" stroke-width="1.3"></rect>
+<text x="277.0" y="41.5" text-anchor="middle" font-size="13.7" font-weight="650" fill="#ffffff">AI orchestrator</text>
+<text x="277.0" y="58.5" text-anchor="middle" font-size="12.4" font-weight="400" fill="#ffffff">MCP client</text>
+<rect x="412" y="20" width="232" height="51" rx="5" fill="#ffffff" stroke="#89b09f" stroke-width="1.3"></rect>
+<text x="528.0" y="41.5" text-anchor="middle" font-size="13.7" font-weight="650" fill="#183e36">MCP server</text>
+<text x="528.0" y="58.5" text-anchor="middle" font-size="12.4" font-weight="400" fill="#183e36">scoped read tool</text>
+<rect x="412" y="99" width="232" height="54" rx="5" fill="#ffffff" stroke="#89b09f" stroke-width="1.3"></rect>
+<text x="528.0" y="122.0" text-anchor="middle" font-size="13.7" font-weight="650" fill="#183e36">Records API</text>
+<text x="528.0" y="139.0" text-anchor="middle" font-size="12.4" font-weight="400" fill="#183e36">authorized patient excerpts</text>
+<rect x="14" y="99" width="135" height="54" rx="5" fill="#ffffff" stroke="#89b09f" stroke-width="1.3"></rect>
+<text x="81.5" y="122.0" text-anchor="middle" font-size="13.7" font-weight="650" fill="#183e36">Vector index</text>
+<text x="81.5" y="139.0" text-anchor="middle" font-size="12.4" font-weight="400" fill="#183e36">approved rules</text>
+<rect x="180" y="99" width="194" height="54" rx="5" fill="#e7f2eb" stroke="#7aa791" stroke-width="1.3"></rect>
+<text x="277.0" y="122.0" text-anchor="middle" font-size="13.7" font-weight="650" fill="#183e36">RAG context</text>
+<text x="277.0" y="139.0" text-anchor="middle" font-size="12.4" font-weight="400" fill="#183e36">excerpts and references</text>
+<rect x="180" y="190" width="194" height="50" rx="5" fill="#ffffff" stroke="#89b09f" stroke-width="1.3"></rect>
+<text x="277.0" y="211.0" text-anchor="middle" font-size="13.7" font-weight="650" fill="#183e36">Language model</text>
+<text x="277.0" y="228.0" text-anchor="middle" font-size="12.4" font-weight="400" fill="#183e36">draft summary</text>
+<rect x="412" y="190" width="232" height="50" rx="5" fill="#fcf1e1" stroke="#c5a071" stroke-width="1.3"></rect>
+<text x="528.0" y="211.0" text-anchor="middle" font-size="13.7" font-weight="650" fill="#65451b">Clinician review</text>
+<text x="528.0" y="228.0" text-anchor="middle" font-size="12.4" font-weight="400" fill="#65451b">source verification</text>
+<path d="M149 45 H177" fill="none" stroke="#327466" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#p260)"></path>
+<path d="M374 45 H409" fill="none" stroke="#327466" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#p260)"></path>
+<path d="M528 71 V96" fill="none" stroke="#327466" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#p260)"></path>
+<path d="M412 126 H377" fill="none" stroke="#327466" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#p260)"></path>
+<path d="M149 126 H177" fill="none" stroke="#327466" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#p260)"></path>
+<path d="M277 71 V96" fill="none" stroke="#327466" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#p260)"></path>
+<path d="M277 153 V187" fill="none" stroke="#327466" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#p260)"></path>
+<path d="M374 215 H409" fill="none" stroke="#327466" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#p260)"></path>
+</svg>
+<figcaption><b>Figure 5.</b> The context combines versioned medical rules with excerpts from the selected patient’s record. Each item retains its source. The clinician receives the draft for review.</figcaption>
+</figure>
+<h3>From the question to its sources</h3>
+<ol class="steps"><li><b>Prepare the corpus.</b> Split approved rules into passages. Assign each passage a vector representation, an identifier, a version and a validity period. Keep the rule index separate from patient records.</li>
+<li><b>Retrieve authorized material.</b> The orchestrator searches for applicable rules. Its MCP client calls a record-reading tool with the clinician’s identity context and the patient reference. The API verifies the care relationship and returns only the excerpts needed.</li>
+<li><b>Generate and review.</b> The model receives the question and referenced excerpts. The interface links claims to passages and flags missing information. If the sources are insufficient, it asks the clinician to complete the record.</li>
+</ol>
+<p class="note"><b>Why use MCP?</b> The MCP server translates a stable tool contract into Records API calls. Changes to the API can be handled in the adapter. The tool grants read-only access to the current record. Only the clinician can sign off on a consultation.</p>
+<p class="minor" style="margin-top:2mm">Proposed acceptance test with fictional records. Check that citations open the referenced passage and that switching patients or revoking access prevents retrieval outside the authorized scope.</p>
+</main>
+<footer><span>Chapter 3, pp. 49–50 · Chapter 4, pp. 30–32</span><b>08 / 10</b></footer>
+</section>
+<section class="page" id="p9"><header><span>SmartHealth 2026</span><span>Identity and data protection</span></header>
+<main><p class="kicker">Zero Trust</p>
+<h2>Authorizing every record access</h2>
+<p class="lead">The identity and access management (IAM) service authenticates each actor. On every request, the policy engine checks the role, care relationship, device state and requested scope. It denies access if it cannot verify them.</p>
+<table class="compact"><colgroup><col style="width:20%"><col style="width:36%"><col style="width:44%"></colgroup><thead><tr><th scope="col">Identity</th><th scope="col">Permitted access</th><th scope="col">Boundary check</th></tr>
+</thead>
+<tbody><tr><td>Patient</td><td>Read their own consultations and readings from their paired sensors.</td><td>The API checks that the token subject owns the requested record.</td></tr>
+<tr><td>Clinician</td><td>Read records for patients in their care and sign off on assigned consultations.</td><td>Multifactor authentication, short-lived tokens, and a check of the care assignment and context on every access.</td></tr>
+<tr><td>IoT sensor</td><td>Submit measurements for its active pairing.</td><td>Individual device certificate, mutual authentication and a server-side check of the pairing.</td></tr>
+<tr><td>AI service</td><td>Read the excerpts needed for the clinician’s question.</td><td>A service identity and a narrowly scoped delegation. The Records API also reassesses the clinician’s access.</td></tr>
+</tbody></table>
+<h3>End-to-end encryption and recipients</h3>
+<p>APIs use TLS, and internal services authenticate one another. When a patient and a clinician exchange a document, the sender’s application encrypts it with a document key and wraps that key for each authorized recipient. Only their applications can open the envelope. The relay and storage keep the ciphertext.</p>
+<p style="margin-top:2mm">If AI analysis is requested, an authorized recipient selects the excerpts and encrypts them for the designated processing service. That service decrypts them in memory within its authorized scope. The design manages keys separately from data, rotates keys and revokes future access as needed. Notifications invite recipients to open the application.</p>
+<h3>Project requirements for GDPR, NIS2 and HDS</h3>
+<p>The operations plan covers data minimization, retention periods by category, access logs for health data and incident response. Hosting selection includes checking the scope of the provider’s HDS certification. Security and data protection leads verify the applicable requirements and evidence before go-live.</p>
+<p class="note"><b>Revocation test.</b> Remove a clinician’s care assignment and repeat a read using a token that is still valid. The API and MCP tool should deny access and log the refusal without recording clinical content.</p>
+</main>
+<footer><span>SmartHealth project brief, pp. 1–2 · Chapter 4, pp. 33 and 35–36</span><b>09 / 10</b></footer>
+</section>
+<section class="page" id="p10"><header><span>SmartHealth 2026</span><span>Operations and references</span></header>
+<main><p class="kicker">Observability and FinOps</p>
+<h2>Tracking service quality, cost and energy use</h2>
+<p class="lead">OpenTelemetry connects requests, messages and the work they trigger. Three signals help determine whether an incident affects clinical sign-off or only a downstream task.</p>
+<table class="compact"><colgroup><col style="width:21%"><col style="width:79%"></colgroup><thead><tr><th scope="col">Signal</th><th scope="col">Operational use and decision</th></tr>
+</thead>
+<tbody><tr><td>Traces</td><td>Propagate a technical identifier through the API, transaction, relay and consumer. A trace shows time spent in the database, in the queue or at the provider.</td></tr>
+<tr><td>Metrics</td><td>Track read p95, error rate, projection lag, age of the oldest queued message and GPU time per analysis. A nonempty dead-letter queue triggers an investigation.</td></tr>
+<tr><td>Logs</td><td>Record errors and access decisions as structured entries. Use technical identifiers and exclude medical readings, prompts, record excerpts and tokens.</td></tr>
+</tbody></table>
+<h3>Two operational decisions</h3>
+<div class="grid2"><article><strong>Control costs</strong>Allocate spending by module. Track monthly cost per 1,000 signed consultations and GPU cost per image. Size the worker pool to match queue demand, cap accelerator capacity and alert before spending exceeds the budget.</article>
+<article><strong>Reduce the carbon footprint</strong>Measure GPU hours and estimate kWh per analysis. Multiply energy consumption by regional carbon intensity for the same period. Batch deferrable jobs and idle GPUs when the queue is empty, within the turnaround time agreed with clinicians.</article>
+</div><p class="note"><b>Interpreting an incident.</b> If API p95 stays below two seconds while projection lag increases, inspect the consumer and its read database before adding API instances. Then check that the queue catches up and measure the cost of the fix.</p>
+<h3>Course references</h3>
+<div class="refs"><p><b>Project brief.</b> SmartHealth 2026 technical project brief, pp. 1–2.</p>
+<p><b>Chapter 1.</b> <i>Design Patterns</i>, pp. 25–31 (Adapter).</p>
+<p><b>Chapter 2.</b> <i>Object-Oriented Software Design Principles</i>, pp. 23–24 and 29–30 (dependency inversion, cohesion and coupling).</p>
+<p><b>Chapter 3.</b> <i>Software Architecture</i>, pp. 8–11, 29, 37–43 and 45–51 (trade-offs, requirements, quality and operations).</p>
+<p><b>Chapter 4.</b> <i>Modern Architecture from Foundations to Trends</i>, pp. 8–13, 17–26 and 30–36 (structure, distribution, data flows, AI and security).</p>
+<p>Page numbers refer to the course PDFs. The diagrams and acceptance thresholds are specific to this proposal.</p>
+</div></main>
+<footer><span>Modern Architectures · SmartHealth 2026 project</span><b>10 / 10</b></footer>
+</section>
+</body></html>
